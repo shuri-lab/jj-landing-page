@@ -15,10 +15,15 @@ export function checkoutTermsCadence(args: {
   billingInterval: SignupBillingInterval;
   planAmount: number;
   totalAmount: number;
+  monthlyRenewal?: number | null;
 }): string {
   const { billingInterval, planAmount, totalAmount } = args;
   if (billingInterval === "FULL_PROGRAM") {
     return `One payment of ${money(totalAmount)} for the full program — no renewal.`;
+  }
+  const renewal = args.monthlyRenewal;
+  if (billingInterval === "MULTI_MONTH" && typeof renewal === "number" && Number.isFinite(renewal) && renewal > 0) {
+    return `${money(totalAmount)} today covers the first 3 months. Then your membership renews automatically at ${money(renewal)}/month until you cancel.`;
   }
   const renews = (amount: number) =>
     billingInterval === "MULTI_MONTH"
