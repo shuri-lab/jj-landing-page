@@ -2,6 +2,22 @@ import { describe, expect, it } from "vitest";
 import { checkoutTermsCadence } from "./terms";
 
 describe("checkoutTermsCadence", () => {
+  it.each([[127, "$127"], [114.3, "$114.30"], [0, "$0"]] as const)(
+    "shows a one-time first term of %s and an undiscounted monthly renewal",
+    (totalAmount, today) => {
+      expect(checkoutTermsCadence({
+        billingInterval: "MULTI_MONTH", planAmount: 127, totalAmount, monthlyRenewal: 47,
+      })).toBe(`${today} today covers the first 3 months. Then your membership renews automatically at $47/month until you cancel.`);
+    },
+  );
+
+  it("requires the explicit renewal price and the introductory option", () => {
+    expect(checkoutTermsCadence({ billingInterval: "MULTI_MONTH", planAmount: 127, totalAmount: 127 }))
+      .toBe("$127 every 3 months, cancel anytime.");
+    expect(checkoutTermsCadence({ billingInterval: "MONTHLY", planAmount: 47, totalAmount: 47, monthlyRenewal: 47 }))
+      .toBe("$47/month, cancel anytime.");
+  });
+
   it("without a code, says what the plan costs each month", () => {
     expect(
       checkoutTermsCadence({ billingInterval: "MONTHLY", planAmount: 47, totalAmount: 47 }),

@@ -48,6 +48,7 @@ export interface PublicCoachProgram {
   fullProgramPriceAmount?: number | null;
   multiMonthPriceAmount?: number | null;
   multiMonthIntervalCount?: number | null;
+  multiMonthRenewalMonthlyAmount?: number | null;
   supportedBillingIntervals?: SignupBillingInterval[];
   programLabel?: string | null;
 }

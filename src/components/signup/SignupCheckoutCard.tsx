@@ -203,6 +203,8 @@ export function SignupCheckoutCard({
   );
   const liveAmount = amountForInterval(program, plan.billingInterval);
   const amount = typeof liveAmount === "number" ? liveAmount : plan.price;
+  const monthlyRenewal =
+    plan.billingInterval === "MULTI_MONTH" ? program?.multiMonthRenewalMonthlyAmount : null;
   const amountOff = discountState.verified ? (discountState.amountOff ?? 0) : 0;
   const totalAmount = Math.max(0, amount - amountOff);
   const appliedDiscountCode =
@@ -1041,6 +1043,7 @@ export function SignupCheckoutCard({
       const termsCadence = checkoutTermsCadence({
         billingInterval: plan.billingInterval,
         planAmount: amount,
+        monthlyRenewal,
         totalAmount,
       });
       return (
@@ -1331,6 +1334,7 @@ export function SignupCheckoutCard({
               <div className="chk-product-name">Yobody By JJ Smith</div>
               <p className="chk-package-plan">
                 {formatUsd(amount)} {plan.cadenceLabel}
+                {monthlyRenewal && monthlyRenewal > 0 ? `, then ${formatUsd(monthlyRenewal)}/month` : ""}
                 {amountOff > 0 ? ` · save ${formatUsd(amountOff)}` : ""}
               </p>
             </div>
